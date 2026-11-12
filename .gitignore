@@ -1,0 +1,30 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node (webmap)
+node_modules/
+dist/
+
+# .NET (worker)
+bin/
+obj/
+
+# Big data lives outside the repo (MW_DATA_DIR in .env).
+# Small sample rasters for tests are the only exception.
+*.tif
+*.tiff
+!pipeline/tests/data/*.tif
+
+# MkDocs build output
+site/
+
+# OS and editors
+.DS_Store
+.idea/

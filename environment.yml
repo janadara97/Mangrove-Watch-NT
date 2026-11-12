@@ -1,0 +1,42 @@
+# Python environment for the pipeline (Mac and, later, the Slurm compute nodes).
+# Create it:   conda env create -f environment.yml
+# Use it:      conda activate mangrove
+# Update it:   conda env update -f environment.yml --prune
+name: mangrove
+channels:
+  - conda-forge
+  - nodefaults   # never mix in Anaconda's "defaults" channel for this env
+dependencies:
+  - python=3.12
+
+  # Rasters and vectors
+  - gdal
+  - rasterio
+  - rioxarray
+  - xarray
+  - dask
+  - numpy
+  - geopandas
+  - shapely
+  - pyproj
+
+  # Finding and loading Sentinel-2 scenes (STAC)
+  - pystac-client
+  - odc-stac
+
+  # Random forest comparison (step 6)
+  - scikit-learn
+
+  # PostGIS access
+  - psycopg
+  - sqlalchemy
+  - geoalchemy2
+
+  # The `mw` command line, settings from .env, HTTP calls
+  - typer
+  - python-dotenv
+  - requests
+
+  # Dev tools
+  - ruff
+  - pytest
