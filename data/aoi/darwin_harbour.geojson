@@ -1,0 +1,21 @@
+{
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "type": "Feature",
+            "properties": { "name": "East Arm, Darwin Harbour" },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [130.84, -12.62],
+                        [130.96, -12.62],
+                        [130.96, -12.48],
+                        [130.84, -12.48],
+                        [130.84, -12.62]
+                    ]
+                ]
+            }
+        }
+    ]
+}
