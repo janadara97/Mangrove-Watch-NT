@@ -1,0 +1,27 @@
+services: # the list of containers to run
+  postgis: # name of the first container
+    image: postgis/postgis:16-3.4 # PostgreSQL 16 with PostGIS 3.4 already installed
+    platform: linux/amd64 # run the Intel version (via Rosetta on your Mac)
+    environment: # settings passed into the container
+      POSTGRES_DB: mangrove # create a database called "mangrove"
+      POSTGRES_USER: pipeline # create a user called "pipeline"
+      POSTGRES_PASSWORD: ${PG_PASSWORD} # take the password from .env
+    ports:
+      - "5432:5432" # your Mac's port 5432 → the container's port 5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data # keep the data when the container restarts
+
+  sqlserver: # name of the second container
+    image: mcr.microsoft.com/mssql/server:2022-latest # SQL Server 2022
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y" # accept Microsoft's licence (required)
+      MSSQL_SA_PASSWORD: ${MSSQL_PASSWORD} # password for the admin user "sa"
+    ports:
+      - "1433:1433" # SQL Server's standard port
+    volumes:
+      - mssqldata:/var/opt/mssql
+
+volumes: # named storage areas Docker manages for you
+  pgdata:
+  mssqldata:

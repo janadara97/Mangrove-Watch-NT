@@ -28,7 +28,7 @@ dependencies:
   - scikit-learn
 
   # PostGIS access
-  - psycopg
+  - psycopg2
   - sqlalchemy
   - geoalchemy2
 
