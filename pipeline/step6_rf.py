@@ -10,7 +10,8 @@ from sklearn.ensemble import RandomForestClassifier
 # Random forest: a comparison for the MVI threshold in step6_classify.py.
 # It learns "mangrove or not" from DEA Mangroves on the white squares
 # and is tested on the black squares, exactly like the threshold.
-MVI_MIN = 1.75  # the threshold from step 6, to compare against
+MVI_MIN = 1.5  # the threshold from step 6, to compare against
+MAX_HEIGHT_M = 8  # the same elevation limit as step 6, used on both maps
 SAMPLES = 20000  # how many example pixels the forest learns from
 
 # 1. Which year? (e.g. python pipeline/step6_rf.py 2024)
@@ -43,9 +44,12 @@ with rasterio.open(index_path) as src:
     profile = src.profile
 with rasterio.open(dea_path) as src:
     dea = src.read(1)
+with rasterio.open(Path(data_dir) / "raw" / "dem" / "dem_eastarm.tif") as src:
+    height = src.read(1)
 
 dea_mangrove = (dea >= 1) & (dea <= 3)  # the answers: True = mangrove
 has_data = ~np.isnan(ndvi) & ~np.isnan(mvi)
+low_ground = height <= MAX_HEIGHT_M
 
 # 3. Put the 6 features side by side: shape (rows, columns, 6)
 names = ["green", "red", "nir", "swir", "ndvi", "mvi"]
@@ -70,9 +74,10 @@ print("Trained on", SAMPLES, "pixels")
 # 7. Ask the forest about every pixel that has data (the trees vote)
 rf_mangrove = np.zeros(ndvi.shape, dtype=bool)
 rf_mangrove[has_data] = model.predict(features[has_data])
+rf_mangrove = rf_mangrove & low_ground  # same elevation limit as the threshold
 
 # 8. Mark both maps against DEA on the black squares
-threshold_mangrove = (ndvi > 0.3) & (mvi > MVI_MIN)
+threshold_mangrove = (ndvi > 0.3) & (mvi > MVI_MIN) & low_ground
 check = black & has_data
 
 
