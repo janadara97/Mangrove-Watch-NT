@@ -16,6 +16,7 @@ dependencies:
   - xarray
   - dask
   - numpy
+  - scipy          # cloud mask margin (step 3)
   - geopandas
   - shapely
   - pyproj
