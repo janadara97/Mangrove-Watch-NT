@@ -68,6 +68,8 @@ def change():
             }
         )
     return result
+
+
 # 4. Mangrove patches for one year, as GeoJSON for the map
 @app.get("/mangroves/{year}")
 def mangroves(year: int):

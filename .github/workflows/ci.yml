@@ -1,0 +1,48 @@
+# Checks every push to main and every pull request:
+# Python lint, web map lint + build, C# worker build.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    name: Python lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.17.6 # same version as on the Mac
+      - run: ruff check .
+      - run: ruff format --check .
+
+  webmap:
+    name: Web map (lint + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: webmap
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: webmap/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  worker:
+    name: C# worker (build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet build worker
