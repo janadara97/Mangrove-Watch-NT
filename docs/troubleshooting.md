@@ -39,3 +39,41 @@ In VS Code: Cmd+Shift+P → "Python: Select Interpreter" → `mangrove`, so the 
 **Cause:** `MW_DATA_DIR` was missing from `.env`. `os.getenv` returns `None` for a setting that doesn't exist, and `Path(None)` fails.
 
 **Fix:** add the setting to `.env`, e.g. `MW_DATA_DIR=/Users/<you>/mangrove-data`. Every setting listed in `.env.example` must also be in `.env`.
+
+## Slurm: "service cpu-worker refers to undefined volume mangrove_env"
+
+**When:** `docker compose up -d` in `~/slurm-docker-cluster` after adding a shared volume for the Python environment (18 Nov 2026).
+
+**Cause:** the volume was used inside the services (`- mangrove_env:/opt/envs`) but not declared. Docker Compose needs every named volume listed in the top-level `volumes:` section too.
+
+**Fix:** add `mangrove_env:` to the `volumes:` list at the bottom of `docker-compose.yml`, then recreate the containers:
+
+```bash
+docker compose up -d --force-recreate slurmctld cpu-worker
+```
+
+## Slurm: "Batch job submission failed: Invalid job array specification"
+
+**When:** `sbatch --array=2022-2024 ...` (18 Nov 2026).
+
+**Cause:** array task numbers must be below the cluster's `MaxArraySize` (1001 here; check with `scontrol show config | grep MaxArraySize`).
+
+**Fix:** number the tasks from 0 and turn the number into a year inside the script:
+
+```bash
+#SBATCH --array=0-2
+YEAR=$((2022 + SLURM_ARRAY_TASK_ID))
+```
+
+## Slurm: "ERROR 1: PROJ: proj_create_from_database: Open of /opt/envs/mangrove/share/proj failed"
+
+**When:** step 9 run as a Slurm job (`step9_save`), reading a GeoPackage (24 Nov 2026).
+
+**Cause:** the jobs run the environment's Python directly (`/opt/envs/mangrove/bin/python`) without activating the environment. Activation sets `PROJ_DATA` and `GDAL_DATA`, which tell PROJ and GDAL where their data files are. Without them, GDAL can't open `proj.db` to read the GeoPackage's coordinate system. The results were still saved correctly, but the error could break steps that reproject.
+
+**Fix:** set both in `slurm/jobs/run_step.sbatch`:
+
+```bash
+export PROJ_DATA=/opt/envs/mangrove/share/proj
+export GDAL_DATA=/opt/envs/mangrove/share/gdal
+```
