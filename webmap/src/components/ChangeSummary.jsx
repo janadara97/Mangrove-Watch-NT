@@ -8,7 +8,7 @@ export default function ChangeSummary({ year, prevYear, entry, prevEntry, status
       <h2 id="chg-h" className="mw-h2">
         {hasPrev ? (
           <>
-            Change since {prevYear} <span className="mw-unit-lower">(ha)</span>
+            Change since {prevYear} <span className="mw-unit-lower">· patches ≥ 0.1 ha</span>
           </>
         ) : (
           'Change since previous year'
@@ -49,7 +49,13 @@ function ChangeStats({ entry, prevEntry, prevYear }) {
   const gain = entry?.gain_ha;
   const loss = entry?.loss_ha;
   const net = entry?.net_ha ?? (gain != null && loss != null ? gain - loss : null);
-  const pct = net != null && prevEntry?.area_ha ? (net / prevEntry.area_ha) * 100 : null;
+
+  // Change in total mangrove area. Unlike gain/loss above, it includes the
+  // small edge changes under 0.1 ha, so it is the honest year-to-year number.
+  const areaNow = entry?.area_ha;
+  const areaBefore = prevEntry?.area_ha;
+  const areaDiff = areaNow != null && areaBefore ? areaNow - areaBefore : null;
+  const pct = areaDiff != null ? (areaDiff / areaBefore) * 100 : null;
 
   return (
     <>
@@ -85,7 +91,7 @@ function ChangeStats({ entry, prevEntry, prevYear }) {
       </div>
       <p className="mw-change-note">
         {pct != null
-          ? `Net ${signedPct(pct)} of ${prevYear} area · ${
+          ? `Small edge changes under 0.1 ha are left out, so this net differs from the change in total area: ${signedHa(areaDiff)} ha (${signedPct(pct)}) since ${prevYear}, ${
               Math.abs(pct) < NOISE_PCT ? `within the ${NOISE_PCT}% edge-noise band.` : `above the ${NOISE_PCT}% noise band.`
             }`
           : 'Change figures not available for this year.'}
