@@ -38,6 +38,10 @@ dependencies:
   - python-dotenv
   - requests
 
+  # Read-only web API for the web map
+  - fastapi
+  - uvicorn
+
   # Dev tools
   - ruff
   - pytest
